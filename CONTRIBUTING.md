@@ -57,7 +57,7 @@ omarchy-shell nowbar status
   which activity has the focus, and the preferences. Runs under Node,
   see `tests/`
 - `Service.qml` — reads every source (MPRIS, PipeWire, UPower,
-  `omarchy-reminder`, `gpu-screen-recorder`, `omarchy-voxtype-status`,
+  `omarchy-reminder`, `gpu-screen-recorder` or `wf-recorder`, `voxtype`,
   `/dev/video*` users, the shell's DND/idle/night light IPC, `nmcli` and
   `tailscale`, Bluetooth, the screenshots folder, wttr.in (`?format=j1`, for
   the place in Omarchy's `weather.json`), Open-Meteo's geocoding (only while
