@@ -1,3 +1,11 @@
+## v0.7.2 (2026-12-15)
+
+### Fix
+
+- **weather**: restaura o widget de clima nas seções novas da barra
+- **recording**: lê a gravação de tela no runtime dir e aceita wf-recorder
+- **dictation**: acompanha o voxtype direto, sem omarchy-voxtype-status
+
 ## v0.7.1 (2026-11-03)
 
 ### Fix
