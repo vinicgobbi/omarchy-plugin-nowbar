@@ -2,6 +2,7 @@ import QtQuick
 import qs.Ui
 import qs.Commons
 
+import qs.Commons as Commons
 // The weather card in the popup: the Now Brief, laid out for a glance.
 //   ☀  23°C   Sunny                    ⌖ City
 //             Feels 25°                 H 32° · L 17°
@@ -18,8 +19,8 @@ Column {
   property var extraLines: []
   // Rain on the way (Model.rainNote), or null.
   property var rain: null
-  property color foreground: Color.foreground
-  property color accent: Color.accent
+  property color foreground: Commons.Color.foreground
+  property color accent: Commons.Color.accent
   property string fontFamily: Style.font.family
   // "Updated 9:02" / "Offline · updated 3 h ago" (Model.weatherAge), and
   // whether a fetch is on its way.
@@ -453,7 +454,7 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       textFormat: Text.PlainText
       text: (root.stale ? "\u{f0026}  " : "") + (root.loading ? "Updating\u2026" : root.ageText)
-      color: root.stale && !root.loading ? Color.urgent : root.dim
+      color: root.stale && !root.loading ? Commons.Color.urgent : root.dim
       font.family: root.fontFamily
       font.pixelSize: Style.font.caption
       elide: Text.ElideRight

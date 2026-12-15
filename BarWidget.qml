@@ -5,6 +5,7 @@ import QtQuick.Shapes
 import Quickshell
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "NowbarModel.js" as Model
 
 // The pill in the bar shows the focused activity; scroll switches between
@@ -142,14 +143,14 @@ Panel {
     delay: 400
     padding: 0
     background: BorderSurface {
-      color: Color.tooltip.background
-      borderSpec: Border.localOrSurfaceSpec("tooltip", "border", Color.tooltip.border, Color.tooltip.border, Math.max(1, Style.normalBorderWidth))
+      color: Commons.Color.tooltip.background
+      borderSpec: Border.localOrSurfaceSpec("tooltip", "border", Commons.Color.tooltip.border, Commons.Color.tooltip.border, Math.max(1, Style.normalBorderWidth))
       radius: 0
     }
     contentItem: Text {
       textFormat: Text.PlainText
       text: tipBox.text
-      color: Color.tooltip.text
+      color: Commons.Color.tooltip.text
       font.family: root.family
       font.pixelSize: Style.font.bodySmall
       leftPadding: Style.spacing.controlPaddingX
@@ -666,8 +667,8 @@ Panel {
 
   readonly property bool tooltipHovered: pillArea.containsMouse && !opened
 
-  readonly property color fg: bar ? bar.barForeground : Color.foreground
-  readonly property color popupFg: bar ? bar.foreground : Color.foreground
+  readonly property color fg: bar ? bar.barForeground : Commons.Color.foreground
+  readonly property color popupFg: bar ? bar.foreground : Commons.Color.foreground
   readonly property string family: bar ? bar.fontFamily : Style.font.family
 
   // Media takes its accent from the cover (Service.qml's artAccent) when that
@@ -676,7 +677,7 @@ Panel {
   // play button, bars, border and pill follow it). Mixed in OKLab, like CSS
   // color-mix: straight RGB goes through a muddy gray between opposite
   // colors (blue -> orange), turning the hue goes through a rainbow.
-  readonly property color coverAccentTarget: service && service.artAccent !== "" ? Qt.lighter(service.artAccent, 1.0) : Color.accent
+  readonly property color coverAccentTarget: service && service.artAccent !== "" ? Qt.lighter(service.artAccent, 1.0) : Commons.Color.accent
   property color accentFrom: coverAccentTarget
   property color accentTo: coverAccentTarget
   property real accentMix: 1
@@ -697,7 +698,7 @@ Panel {
   // cover's main color (kept as dark, or as light, as the theme's so the
   // text stays readable). Same "Cover colors" option.
   readonly property bool darkTheme: {
-    var c = Color.popups.background
+    var c = Commons.Color.popups.background
     return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) < 0.5
   }
   // The weather card does the same with the color of the sky.
@@ -716,14 +717,14 @@ Panel {
   readonly property bool pillCharging: isCharging(pillItem)
   readonly property bool chargeThemed: !settingsOpen && isCharging(focused)
   readonly property bool popupThemed: urgentThemed || chargeThemed || mediaThemed || weatherThemed
-  readonly property string popupTint: urgentThemed ? Model.surfaceTint(Color.urgent.toString().slice(0, 7), darkTheme)
+  readonly property string popupTint: urgentThemed ? Model.surfaceTint(Commons.Color.urgent.toString().slice(0, 7), darkTheme)
     : chargeThemed ? Model.surfaceTint("#14b8a6", darkTheme)
     : (mediaThemed ? Model.surfaceTint(service.artBase, darkTheme)
     : (weatherThemed ? Model.surfaceTint(focused.color, darkTheme) : ""))
-  readonly property color popupAccent: urgentThemed ? Color.urgent
+  readonly property color popupAccent: urgentThemed ? Commons.Color.urgent
     : chargeThemed ? chargeGreen
-    : (mediaThemed ? coverAccent : (weatherThemed ? Qt.lighter(focused.color, 1.0) : Color.accent))
-  readonly property var themeBorderSpec: Border.surfaceSpec("popups", "border", Color.popups.border, Math.max(1, Style.space(2)))
+    : (mediaThemed ? coverAccent : (weatherThemed ? Qt.lighter(focused.color, 1.0) : Commons.Color.accent))
+  readonly property var themeBorderSpec: Border.surfaceSpec("popups", "border", Commons.Color.popups.border, Math.max(1, Style.space(2)))
   readonly property var popupBorderSpec: chargeThemed
     ? { color: chargeGreen, widths: themeBorderSpec.widths, gradient: { colors: [chargeBlue.toString(), chargeGreen.toString()], angle: 0, enabled: true } }
     : popupThemed
@@ -743,11 +744,11 @@ Panel {
   readonly property color pillFg: pillFillColor !== "" ? Model.readableOn(pillFillColor) : fg
 
   function accentFor(activity) {
-    if (activity && activity.urgent) return Color.urgent
+    if (activity && activity.urgent) return Commons.Color.urgent
     if (isCharging(activity)) return chargeGreen
     if (activity && activity.module === "media" && hasCoverAccent) return coverAccent
     if (activity && activity.module === "weather" && activity.color && prefs.coverAccent) return Qt.lighter(activity.color, 1.0)
-    return Color.accent
+    return Commons.Color.accent
   }
 
   // One step per notch of a mouse wheel or per swipe of a touchpad.
@@ -1044,7 +1045,7 @@ Panel {
       ? Util.alpha(root.accentFor(root.pillItem), pillArea.containsMouse || root.opened ? 0.28 : 0.18)
       : Util.alpha(root.fg, pillArea.containsMouse || root.opened ? 0.14 : 0.07)
     border.width: hasActivity && root.pillItem.urgent ? Math.max(1, Style.space(1)) : 0
-    border.color: Util.alpha(Color.urgent, 0.8)
+    border.color: Util.alpha(Commons.Color.urgent, 0.8)
     clip: true
 
     // Pressed in a little while held.
@@ -1102,7 +1103,7 @@ Panel {
     Rectangle {
       anchors.fill: parent
       radius: pill.radius
-      color: Color.urgent
+      color: Commons.Color.urgent
       opacity: 0.35 * root.pulse
       visible: opacity > 0
     }
@@ -1136,7 +1137,7 @@ Panel {
           verticalAlignment: Text.AlignVCenter
           textFormat: Text.PlainText
           text: parent.logo !== "" ? parent.logo : (pill.hasActivity ? root.pillItem.icon : "\u{f0996}")
-          color: pill.hasActivity && root.pillItem.urgent ? Color.urgent : (root.pillCharging ? root.chargeGreen : root.pillFg)
+          color: pill.hasActivity && root.pillItem.urgent ? Commons.Color.urgent : (root.pillCharging ? root.chargeGreen : root.pillFg)
           // Paused media: the note, dimmed.
           opacity: !pill.hasActivity || root.pillItem.module === "media" && !root.pillItem.playing ? 0.55 : 1
           font.family: root.family
@@ -1160,7 +1161,7 @@ Panel {
           width: Style.space(9)
           height: width
           radius: width / 2
-          color: Color.urgent
+          color: Commons.Color.urgent
 
           SequentialAnimation on opacity {
             running: root.motion && parent.visible
@@ -1304,11 +1305,11 @@ Panel {
       anchors.margins: -popup.padding
       radius: Math.max(0, Style.cornerRadius - Border.top(root.popupBorderSpec))
       opacity: root.popupThemed ? 1 : 0
-      property color tint: root.popupTint !== "" ? root.popupTint : Color.popups.background
+      property color tint: root.popupTint !== "" ? root.popupTint : Commons.Color.popups.background
       gradient: Gradient {
         GradientStop { position: 0.0; color: tintLayer.tint }
-        GradientStop { position: 0.75; color: Qt.tint(Color.popups.background, Util.alpha(tintLayer.tint, 0.35)) }
-        GradientStop { position: 1.0; color: Color.popups.background }
+        GradientStop { position: 0.75; color: Qt.tint(Commons.Color.popups.background, Util.alpha(tintLayer.tint, 0.35)) }
+        GradientStop { position: 1.0; color: Commons.Color.popups.background }
       }
 
       Behavior on opacity {
@@ -1358,9 +1359,9 @@ Panel {
         anchors.fill: parent
         radius: tintLayer.radius
         gradient: Gradient {
-          GradientStop { position: 0.0; color: Util.alpha(Color.popups.background, 0.15) }
-          GradientStop { position: 0.55; color: Util.alpha(Color.popups.background, 0.6) }
-          GradientStop { position: 1.0; color: Color.popups.background }
+          GradientStop { position: 0.0; color: Util.alpha(Commons.Color.popups.background, 0.15) }
+          GradientStop { position: 0.55; color: Util.alpha(Commons.Color.popups.background, 0.6) }
+          GradientStop { position: 1.0; color: Commons.Color.popups.background }
         }
       }
     }
@@ -1667,7 +1668,7 @@ Panel {
                     anchors.centerIn: parent
                     textFormat: Text.PlainText
                     text: root.focused ? root.focused.icon : ""
-                    color: root.focused && root.focused.urgent ? Color.urgent : (root.chargeThemed ? root.chargeGreen : root.popupFg)
+                    color: root.focused && root.focused.urgent ? Commons.Color.urgent : (root.chargeThemed ? root.chargeGreen : root.popupFg)
                     font.family: root.family
                     font.pixelSize: Style.font.display
                   }
@@ -2063,14 +2064,14 @@ Panel {
                       radius: height / 2
                       x: Math.max(0, Math.min(mediaSeek.width - width, seekArea.mouseX - width / 2))
                       y: mediaSeek.barY - mediaSeek.handleRadius - height - Style.space(2)
-                      color: Color.tooltip.background
+                      color: Commons.Color.tooltip.background
 
                       Text {
                         id: hoverTime
                         anchors.centerIn: parent
                         textFormat: Text.PlainText
                         text: Model.formatDuration(parent.at * 1000)
-                        color: Color.tooltip.text
+                        color: Commons.Color.tooltip.text
                         font.family: root.family
                         font.pixelSize: Style.font.caption
                       }
@@ -2237,7 +2238,7 @@ Panel {
                     readonly property bool armed: root.focused !== null && root.armedAction === root.focused.id + "/" + modelData.id
                     iconText: modelData.icon
                     text: armed ? modelData.confirm : modelData.label
-                    foreground: armed ? Color.urgent : root.popupFg
+                    foreground: armed ? Commons.Color.urgent : root.popupFg
                     accent: root.accentFor(root.focused)
                     selected: index === 0
                     tooltipText: armed ? "Click again to do it" : (index === 0 ? "Enter / middle click" : "")
@@ -2347,7 +2348,7 @@ Panel {
                 iconText: modelData.icon
                 text: on && modelData.onLabel ? modelData.onLabel : modelData.label
                 foreground: root.popupFg
-                accent: modelData.id === "record" && on ? Color.urgent : Color.accent
+                accent: modelData.id === "record" && on ? Commons.Color.urgent : Commons.Color.accent
                 selected: on
                 tooltipText: on && modelData.onTip ? modelData.onTip : modelData.tip + (on ? " (on)" : "")
                 onClicked: {
@@ -2443,7 +2444,7 @@ Panel {
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             text: root.pendingStart ? root.pendingStart.warning + "  Press again to replace, Esc to keep it." : ""
-            color: Color.urgent
+            color: Commons.Color.urgent
             font.family: root.family
             font.pixelSize: Style.font.caption
           }
@@ -2496,7 +2497,7 @@ Panel {
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             text: customTimer.parsed.hint
-            color: customTimer.seconds > 0 ? Util.alpha(root.popupFg, 0.65) : Color.urgent
+            color: customTimer.seconds > 0 ? Util.alpha(root.popupFg, 0.65) : Commons.Color.urgent
             font.family: root.family
             font.pixelSize: Style.font.caption
           }
