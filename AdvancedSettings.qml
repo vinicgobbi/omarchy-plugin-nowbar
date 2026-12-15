@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as QQC
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "NowbarModel.js" as Model
 
 // Options view shown inside the popup (gear button or "c"). It only reads the
@@ -24,7 +25,7 @@ Column {
   id: root
 
   property var prefs: ({})
-  property color foreground: Color.foreground
+  property color foreground: Commons.Color.foreground
   property string fontFamily: Style.font.family
   property bool motion: true
 
@@ -250,8 +251,8 @@ Column {
     delay: 500
     padding: 0
     background: BorderSurface {
-      color: Color.tooltip.background
-      borderSpec: Border.localOrSurfaceSpec("tooltip", "border", Color.tooltip.border, Color.tooltip.border, Math.max(1, Style.normalBorderWidth))
+      color: Commons.Color.tooltip.background
+      borderSpec: Border.localOrSurfaceSpec("tooltip", "border", Commons.Color.tooltip.border, Commons.Color.tooltip.border, Math.max(1, Style.normalBorderWidth))
       radius: 0
     }
     contentItem: Text {
@@ -259,7 +260,7 @@ Column {
       text: tipBox.text
       wrapMode: Text.WordWrap
       width: Math.min(implicitWidth, Style.space(280))
-      color: Color.tooltip.text
+      color: Commons.Color.tooltip.text
       font.family: root.fontFamily
       font.pixelSize: Style.font.bodySmall
       leftPadding: Style.spacing.controlPaddingX
@@ -525,7 +526,7 @@ Column {
           anchors.verticalCenter: parent.verticalCenter
           textFormat: Text.PlainText
           text: swap.swapState === "replaced" ? "\u{f012c}" : swap.glyph
-          color: swap.swapState === "replaced" ? Color.accent : root.foreground
+          color: swap.swapState === "replaced" ? Commons.Color.accent : root.foreground
           font.family: root.fontFamily
           font.pixelSize: Style.font.body
         }
@@ -754,7 +755,7 @@ Column {
         id: resetButton
         property bool armed: false
         text: armed ? "Click again to restore everything" : "Restore defaults"
-        foreground: armed ? Color.urgent : Util.alpha(root.foreground, 0.7)
+        foreground: armed ? Commons.Color.urgent : Util.alpha(root.foreground, 0.7)
         tooltipText: armed ? "Every option goes back to its default" : "Every option goes back to its default (asks first)"
         onClicked: {
           if (!armed) { armed = true; resetDisarm.restart(); return }
@@ -995,7 +996,7 @@ Column {
         wrapMode: Text.WordWrap
         text: root.locationSearching ? "Searching…"
           : (root.locationSearchFailed ? "Couldn't search (offline?)" : "No place found with that name")
-        color: root.locationSearchFailed ? Color.urgent : Util.alpha(root.foreground, 0.62)
+        color: root.locationSearchFailed ? Commons.Color.urgent : Util.alpha(root.foreground, 0.62)
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
       }
