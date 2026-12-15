@@ -987,6 +987,13 @@ Item {
   // a recording started before the shell still shows the right time.
   property var recording: ({ active: false, startedAt: 0 })
 
+  // Where omarchy-capture-screenrecording notes the file it is writing to:
+  // the session's runtime dir (state dir without one). Releases before 4.5
+  // kept it in /tmp, so the scripts below fall back to that.
+  readonly property string recordingNote: (Quickshell.env("XDG_RUNTIME_DIR")
+    || ((Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy"))
+    + "/omarchy-screenrecord-filename"
+
   function refreshRecording() {
     if (!modules.recording || recordingProcess.running) return
     recordingProcess.running = true
@@ -995,8 +1002,10 @@ Item {
   Process {
     id: recordingProcess
     // Only this user's recorder: another account recording doesn't count.
-    command: ["sh", "-c", "pid=$(pgrep -o -u \"$(id -u)\" -f '^gpu-screen-recorder') || exit 1; ps -o etimes= -p \"$pid\"; "
-      + "head -c 512 /tmp/omarchy-screenrecord-filename 2>/dev/null"]
+    // Omarchy records with gpu-screen-recorder, or wf-recorder without it.
+    command: ["sh", "-c", "pid=$(pgrep -o -u \"$(id -u)\" -f '^(gpu-screen-recorder|wf-recorder)') || exit 1; ps -o etimes= -p \"$pid\"; "
+      + "if [ -f \"$1\" ]; then head -c 512 \"$1\"; else head -c 512 /tmp/omarchy-screenrecord-filename; fi 2>/dev/null",
+      "_", root.recordingNote]
     // Prints the recorder's uptime in seconds (nothing when not recording),
     // then the file omarchy-capture-screenrecording is writing to.
     stdout: StdioCollector {
@@ -1053,12 +1062,12 @@ Item {
       recordedCheck.thumb = thumb
       recordedCheck.command = ["sh", "-c",
         // The thumbnail shows your screen: yours alone.
-        "umask 077; [ -e /tmp/omarchy-screenrecord-filename ] && exit 2; "
+        "umask 077; [ -e \"$3\" ] || [ -e /tmp/omarchy-screenrecord-filename ] && exit 2; "
         + "[ -f \"$1\" ] && [ ! -L \"$1\" ] && [ ! -e \"${1%.mp4}-processed.mp4\" ] || exit 2; "
         + "command -v ffmpegthumbnailer >/dev/null 2>&1 && ffmpegthumbnailer -i \"$1\" -o \"$2\" -s 256 -q 6 >/dev/null 2>&1; "
         // 0: with a thumbnail, 3: without one (the card shows an icon).
         + "[ -s \"$2\" ] && exit 0; exit 3",
-        "_", root.recordingPath, thumb]
+        "_", root.recordingPath, thumb, root.recordingNote]
       recordedCheck.running = true
     }
   }
