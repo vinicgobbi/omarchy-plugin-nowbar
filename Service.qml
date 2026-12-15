@@ -1100,13 +1100,18 @@ Item {
 
   Process {
     id: dictationProcess
-    command: ["omarchy-voxtype-status"]
+    // Omarchy dropped omarchy-voxtype-status when dictation got selectable
+    // backends, so this follows voxtype itself, the way that script did:
+    // exec keeps the follower the direct child, so it ends with the shell.
+    command: ["sh", "-c",
+      "command -v voxtype >/dev/null 2>&1 || exit 0; "
+      + "exec setpriv --pdeathsig TERM voxtype status --follow --extended --format json"]
     running: root.modules.dictation
     stdout: SplitParser {
       onRead: function(line) { root.dictationState = Model.parseVoxtype(line) }
     }
-    // The script exits 0 right away when voxtype isn't installed; anything
-    // else is a crash of the follower, worth retrying later.
+    // Exits 0 right away when voxtype isn't installed; anything else is a
+    // crash of the follower, worth retrying later.
     onExited: function(exitCode) {
       root.dictationState = "idle"
       if (exitCode !== 0 && root.modules.dictation) dictationRetry.restart()
