@@ -75,8 +75,8 @@ activities, and click it for the details and controls.
 | Focus modes             | Pomodoro: focus / break cycles, a long break every 4, blocks done today, and (an option) Do Not Disturb while focusing | This plugin (notifies at each change) |
 | Media sleep timer       | Pauses every player when it ends                            | This plugin                                  |
 | Alarms / reminders      | Countdown to the next reminder, +5 min, clear (Clear all asks for a second click); when one goes off, a card to snooze it (5 or 15 min) | `omarchy-reminder`        |
-| Voice / screen recorder | Screen recording with elapsed time and a breathing red dot, stop; once saved, the video's thumbnail with Play / Copy / Folder | `gpu-screen-recorder`, `ffmpegthumbnailer` |
-| Interpreter / voice     | Dictation: listening / transcribing                         | `omarchy-voxtype-status`                     |
+| Voice / screen recorder | Screen recording with elapsed time and a breathing red dot, stop; once saved, the video's thumbnail with Play / Copy / Folder | `gpu-screen-recorder` or `wf-recorder`, `ffmpegthumbnailer` |
+| Interpreter / voice     | Dictation: listening / transcribing                         | `voxtype status --follow`                    |
 | Privacy indicator       | Camera and/or microphone in use, which apps, mute the mic (muted, a quiet card keeps Unmute while the app holds it) | PipeWire, and who has `/dev/video*` open     |
 | Modes & Routines / DND  | Do Not Disturb, stay awake, night light, VPN (while on), turn off | The shell's IPC, `nmcli`, `tailscale`  |
 | Charging / battery      | `Charging · 63%` with time until full; low battery (≤ 15%) in red with time left, and Power saver; nothing once full | UPower, power-profiles-daemon                      |
