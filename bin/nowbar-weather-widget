@@ -96,7 +96,8 @@ restore)
   if ! weather_enabled; then
     section="" index=""
     [[ -f $place_file ]] && read -r section index <"$place_file" || true
-    if [[ $section =~ ^(left|center|right)$ && $index =~ ^[0-9]+$ ]]; then
+    # The bar's sections since Omarchy 4.5 (the weather sits in centerEnd by default).
+    if [[ $section =~ ^(left|centerBegin|center|centerEnd|tray|right)$ && $index =~ ^[0-9]+$ ]]; then
       omarchy plugin enable omarchy.weather --section "$section" --index "$index" >/dev/null
     else
       omarchy plugin enable omarchy.weather >/dev/null
